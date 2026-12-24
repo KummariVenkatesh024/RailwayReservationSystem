@@ -30,8 +30,6 @@ public class Passenger implements Serializable {
 
     @Override
     public String toString() {
-        return "Name: " + name +
-                ", Age: " + age +
-                ", Gender: " + gender;
+        return "Name: " + name + ", Age: " + age + ", Gender: " + gender;
     }
 }
