@@ -4,202 +4,100 @@ import model.Passenger;
 import model.Ticket;
 import model.Train;
 import model.User;
-
 import service.BookingService;
 import service.CancellationService;
 import service.TrainService;
 import service.UserService;
-
 import util.InputValidator;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-
 public class Main {
-
     private static Scanner scanner =new Scanner(System.in);
-
     private static UserService userService;
     private static TrainService trainService;
     private static BookingService bookingService;
     private static CancellationService cancellationService;
-
-    private static Admin admin =
-            new Admin("admin", "admin123");
-
+    private static Admin admin =new Admin("admin", "admin123");
     public static void main(String[] args) {
-
         initializeServices();
-
         System.out.println("==============================================");
         System.out.println("       RAILWAY RESERVATION SYSTEM");
         System.out.println("==============================================");
-
         mainMenu();
     }
-
     private static void initializeServices() {
-
-        userService =
-                new UserService();
-
-        trainService =
-                new TrainService();
-
-        bookingService =
-                new BookingService(trainService);
-
-        cancellationService =
-                new CancellationService(
-                        bookingService,
-                        trainService
-                );
+        userService = new UserService();
+        trainService = new TrainService();
+        bookingService = new BookingService(trainService);
+        cancellationService = new CancellationService(bookingService,trainService);
     }
-
     private static void mainMenu() {
-
         while (true) {
-
             System.out.println("\n========== MAIN MENU ==========");
-
             System.out.println("1. User Registration");
             System.out.println("2. User Login");
             System.out.println("3. Admin Login");
             System.out.println("4. Search Trains");
             System.out.println("5. Check PNR Status");
             System.out.println("6. Exit");
-
             System.out.print("Enter choice: ");
-
-            int choice =
-                    readInt();
-
+            int choice = readInt();
             switch (choice) {
-
                 case 1:
                     registerUser();
                     break;
-
                 case 2:
                     userLogin();
                     break;
-
                 case 3:
                     adminLogin();
                     break;
-
                 case 4:
                     searchTrains();
                     break;
-
                 case 5:
                     checkPNR();
                     break;
-
                 case 6:
-
-                    System.out.println(
-                            "Thank you for using Railway Reservation System!"
-                    );
-
+                    System.out.println("Thank you for using Railway Reservation System!");
                     scanner.close();
-
                     return;
-
                 default:
-
-                    System.out.println(
-                            "Invalid choice."
-                    );
+                    System.out.println("Invalid choice.");
             }
         }
     }
-
     private static void registerUser() {
-
-        System.out.println(
-                "\n========== USER REGISTRATION =========="
-        );
-
+        System.out.println("\n========== USER REGISTRATION ==========");
         System.out.print("Enter username: ");
-
-        String username =
-                scanner.nextLine();
-
+        String username =scanner.nextLine();
         System.out.print("Enter password: ");
-
-        String password =
-                scanner.nextLine();
-
+        String password =scanner.nextLine();
         System.out.print("Enter name: ");
-
-        String name =
-                scanner.nextLine();
-
+        String name = scanner.nextLine();
         System.out.print("Enter phone number: ");
-
-        String phone =
-                scanner.nextLine();
-
-        userService.registerUser(
-                username,
-                password,
-                name,
-                phone
-        );
+        String phone =scanner.nextLine();
+        userService.registerUser(username,password,name,phone);
     }
-
     private static void userLogin() {
-
-        System.out.println(
-                "\n========== USER LOGIN =========="
-        );
-
+        System.out.println("\n========== USER LOGIN ==========");
         System.out.print("Username: ");
-
-        String username =
-                scanner.nextLine();
-
+        String username = scanner.nextLine();
         System.out.print("Password: ");
-
-        String password =
-                scanner.nextLine();
-
-        User user =
-                userService.login(
-                        username,
-                        password
-                );
-
+        String password = scanner.nextLine();
+        User user = userService.login(username,password);
         if (user == null) {
-
-            System.out.println(
-                    "Invalid username or password."
-            );
-
+            System.out.println("Invalid username or password.");
             return;
         }
-
-        System.out.println(
-                "\nLogin successful!"
-        );
-
-        System.out.println(
-                "Welcome, " + user.getName()
-        );
-
+        System.out.println("\nLogin successful!");
+        System.out.println("Welcome, " + user.getName());
         userMenu(user);
     }
-
     private static void userMenu(User user) {
-
         while (true) {
-
-            System.out.println(
-                    "\n========== USER MENU =========="
-            );
-
+            System.out.println("\n========== USER MENU ==========");
             System.out.println("1. Search Trains");
             System.out.println("2. Book Ticket");
             System.out.println("3. Cancel Ticket");
@@ -207,92 +105,43 @@ public class Main {
             System.out.println("5. View My Bookings");
             System.out.println("6. View Profile");
             System.out.println("7. Logout");
-
             System.out.print("Enter choice: ");
-
-            int choice =
-                    readInt();
-
+            int choice = readInt();
             switch (choice) {
-
                 case 1:
-
                     searchTrains();
-
                     break;
-
                 case 2:
-
                     bookTicket(user);
-
                     break;
-
                 case 3:
-
                     cancelTicket(user);
-
-                    break;
-
+                    break
                 case 4:
-
                     checkPNR();
-
                     break;
-
                 case 5:
-
-                    bookingService
-                            .displayUserBookings(
-                                    user.getUsername()
-                            );
-
+                    bookingService.displayUserBookings(user.getUsername());
                     break;
-
                 case 6:
-
                     user.displayUser();
-
                     break;
-
                 case 7:
-
-                    System.out.println(
-                            "Logged out successfully."
-                    );
-
+                    System.out.println("Logged out successfully.");
                     return;
-
                 default:
-
-                    System.out.println(
-                            "Invalid choice."
-                    );
+                    System.out.println("Invalid choice.");
             }
         }
     }
-
     private static void searchTrains() {
-
-        System.out.println(
-                "\n========== TRAIN SEARCH =========="
-        );
-
+        System.out.println("\n========== TRAIN SEARCH ==========");
         System.out.print("Enter source: ");
-
-        String source =
-                scanner.nextLine();
-
+        String source = scanner.nextLine();
         System.out.print("Enter destination: ");
-
-        String destination =
-                scanner.nextLine();
-
-        trainService.searchTrains(
-                source,
-                destination
-        );
+        String destination = scanner.nextLine();
+        trainService.searchTrains(source,destination);
     }
-
     private static void bookTicket(User user) {
 
         System.out.println(
